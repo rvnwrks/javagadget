@@ -24,10 +24,13 @@ function slideBasisClass(visibleDesktop: ProductCarouselConfig["visibleDesktop"]
   if (visibleDesktop === "3") {
     return "flex-[0_0_50%] sm:flex-[0_0_50%] md:flex-[0_0_33.3333%]";
   }
+  if (visibleDesktop === "4") {
+    return "flex-[0_0_50%] sm:flex-[0_0_33.3333%] lg:flex-[0_0_25%]";
+  }
   if (visibleDesktop === "5") {
     return "flex-[0_0_50%] sm:flex-[0_0_33.3333%] md:flex-[0_0_25%] lg:flex-[0_0_20%]";
   }
-  return "flex-[0_0_50%] sm:flex-[0_0_33.3333%] lg:flex-[0_0_25%]";
+  return "flex-[0_0_50%] sm:flex-[0_0_33.3333%] md:flex-[0_0_25%] lg:flex-[0_0_16.6667%]";
 }
 
 export function ProductCarousel({
@@ -170,8 +173,8 @@ export function ProductCarousel({
       </div>
 
       {isLoading && products.length === 0 && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="aspect-[4/5] rounded-xl border border-border bg-secondary/50" />
           ))}
         </div>
@@ -192,10 +195,10 @@ export function ProductCarousel({
       {products.length > 0 && (
         <>
           <div ref={emblaRef} className="-mx-1 overflow-hidden px-1 py-1">
-            <div className="-ml-3 flex sm:-ml-4">
+            <div className="-ml-3 flex">
               {products.map((product, idx) => (
-                <div key={product.id} className={`min-w-0 pl-3 sm:pl-4 ${basisCls}`}>
-                  <ProductCard product={product} priority={priorityFirst && idx < 4} />
+                <div key={product.id} className={`min-w-0 pl-3 ${basisCls}`}>
+                  <ProductCard product={product} priority={priorityFirst && idx < 6} />
                 </div>
               ))}
             </div>

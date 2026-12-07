@@ -30,10 +30,10 @@ function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
 export function Price({ price, regular, onSale }: { price: number; regular?: number; onSale?: boolean }) {
   if (!price) return <span className="text-xs font-medium text-muted-foreground">Hubungi kami</span>;
   return (
-    <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-      <span className="font-display text-sm font-bold text-foreground sm:text-[15px]">{formatPrice(price)}</span>
+    <span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+      <span className="font-display text-[13px] font-bold text-foreground xl:text-sm">{formatPrice(price)}</span>
       {onSale && regular && regular > price && (
-        <span className="text-[10px] font-medium text-sale line-through sm:text-[11px]">{formatPrice(regular)}</span>
+        <span className="text-[10px] font-medium text-sale line-through">{formatPrice(regular)}</span>
       )}
     </span>
   );
@@ -99,7 +99,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
     <Link
       to="/product/$slug"
       params={{ slug: product.slug }}
-      className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] border border-border/60 bg-card p-2.5 transition-all hover:border-foreground/25 hover:shadow-card sm:p-3"
+      className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] border border-border/60 bg-card p-2.5 transition-all hover:border-foreground/25 hover:shadow-card"
     >
       <div className="relative aspect-square overflow-hidden rounded-[16px] bg-white">
         {product.image && (
@@ -161,13 +161,13 @@ export function ProductCard({ product, priority }: { product: Product; priority?
           <span className="min-w-0 truncate text-[11px] font-medium text-muted-foreground">
             {category || (product.inStock ? "Tersedia" : "Stok habis")}
           </span>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={onWhatsAppClick}
               aria-label={`Tanya ketersediaan ${product.name} via WhatsApp`}
               title="Tanya ketersediaan via WhatsApp"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white transition-opacity hover:opacity-90"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent text-white transition-opacity hover:opacity-90 xl:h-9 xl:w-9"
             >
               <WhatsAppIcon className="h-4 w-4" />
             </button>
@@ -176,7 +176,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
               disabled={!product.inStock}
               onClick={onQuickCartClick}
               aria-label={canQuickAdd ? `Tambah ${product.name} ke keranjang` : `Pilih varian ${product.name}`}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-accent transition-opacity hover:opacity-90 disabled:opacity-40"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-accent transition-opacity hover:opacity-90 disabled:opacity-40 xl:h-9 xl:w-9"
             >
               {inCart ? (
                 <Check className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
@@ -194,9 +194,9 @@ export function ProductCard({ product, priority }: { product: Product; priority?
 export function ProductGrid({ products }: { products: Product[] }) {
   if (!products.length) return <p className="py-16 text-center text-muted-foreground">Produk tidak ditemukan.</p>;
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
       {products.map((p, i) => (
-        <ProductCard key={p.id} product={p} priority={i < 4} />
+        <ProductCard key={p.id} product={p} priority={i < 6} />
       ))}
     </div>
   );

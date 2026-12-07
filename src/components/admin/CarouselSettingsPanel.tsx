@@ -94,12 +94,13 @@ export function CarouselSettingsPanel({
             <select
               id={`carousel-${slot}-cols`}
               value={cfg.visibleDesktop}
-              onChange={(e) => setCfg({ visibleDesktop: e.target.value as "3" | "4" | "5" })}
+              onChange={(e) => setCfg({ visibleDesktop: e.target.value as "3" | "4" | "5" | "6" })}
               className={adminInput}
             >
               <option value="3">3 produk per baris</option>
               <option value="4">4 produk per baris</option>
               <option value="5">5 produk per baris</option>
+              <option value="6">6 produk per baris</option>
             </select>
           </Field>
           <Field label="Filter Kategori (Opsional)" htmlFor={`carousel-${slot}-cat`}>
