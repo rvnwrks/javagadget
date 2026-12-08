@@ -91,7 +91,11 @@ export function mapStoreApiVariation(v: any, fallbackAttrs: { name: string; valu
     id: v.id,
     price: minorToMajor(v.prices?.price, minor),
     inStock: v.is_in_stock !== false,
-    image: v.images?.[0]?.src ?? v.image?.src ?? null,
+    image: v.images?.[0]?.src
+      ? upgradeWpImageUrl(String(v.images[0].src))
+      : v.image?.src
+        ? upgradeWpImageUrl(String(v.image.src))
+        : null,
     attributes: attrs,
   };
 }

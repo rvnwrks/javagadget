@@ -1,7 +1,8 @@
 const LOW_RES_URL_PATTERN =
   /(?:resize-jpeg[_-]?(?:1\d{2}|2[0-5]\d)|[_-](?:1\d{2}|2[0-5]\d)_0\.(?:webp|jpe?g|png)|-(?:1\d{2}|2[0-5]\d)x(?:1\d{2}|2[0-5]\d)\.(?:webp|jpe?g|png))/i;
 
-const WP_SMALL_SIZE_SUFFIX = /-(?:1\d{2}|2\d{2}|300)x(?:1\d{2}|2\d{2}|300)(?=\.(?:jpe?g|png|webp)(?:\?.*)?$)/i;
+const WP_SMALL_SIZE_SUFFIX =
+  /-(?:1\d{2}|2\d{2}|3\d{2}|4\d{2}|5\d{2}|6\d{2}|768)x(?:1\d{2}|2\d{2}|3\d{2}|4\d{2}|5\d{2}|6\d{2}|768)(?=\.(?:jpe?g|png|webp)(?:\?.*)?$)/i;
 
 /** Detects known low-resolution thumbnail URLs (e.g. 200x200 imported thumbnails). */
 export function isLowResImageUrl(url: string | null | undefined): boolean {

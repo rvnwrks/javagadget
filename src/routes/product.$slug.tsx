@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { Heart } from "lucide-react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { ChevronLeft, ChevronRight, Heart, X, ZoomIn } from "lucide-react";
 import { toast } from "sonner";
 import { siteConfig } from "@/config/site.config";
 import { productQuery, productsQuery } from "@/lib/queries";
@@ -10,7 +11,6 @@ import { stripHtml } from "@/lib/format";
 import { useWishlist, wishlist } from "@/lib/wishlist";
 import { useStorefrontSettings } from "@/lib/storefront-settings";
 import { Price, ProductCard } from "@/components/store/ProductCard";
-import { SmartProductImage } from "@/components/store/SmartProductImage";
 import { StatusBlock } from "@/components/store/PostCard";
 
 function WhatsAppIcon({ className = "h-5 w-5" }: { className?: string }) {
@@ -105,11 +105,13 @@ function ProductPage() {
   const liked = wish.some((w) => w.id === product.id);
 
   const [imgIdx, setImgIdx] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [qty, setQty] = useState(1);
   const [picked, setPicked] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setImgIdx(0);
+    setLightboxOpen(false);
     setQty(1);
     setPicked({});
   }, [product.id]);
@@ -170,6 +172,21 @@ function ProductPage() {
   const inStock = variation ? variation.inStock : product.inStock;
   const images = variation?.image ? [variation.image, ...product.images] : product.images;
   const canBuy = inStock && price > 0 && (!needsVariant || !!variation);
+  const safeImgIdx = imgIdx < images.length ? imgIdx : 0;
+  const activeImage = images[safeImgIdx];
+
+  useEffect(() => {
+    if (!lightboxOpen || images.length <= 1) return undefined;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "ArrowLeft") {
+        setImgIdx((curr) => (curr - 1 + images.length) % images.length);
+      } else if (e.key === "ArrowRight") {
+        setImgIdx((curr) => (curr + 1) % images.length);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxOpen, images.length]);
 
   function add() {
     cart.add({
@@ -224,7 +241,7 @@ function ProductPage() {
                 aria-label={`Lihat gambar ${i + 1}`}
                 onClick={() => setImgIdx(i)}
                 className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border bg-card ${
-                  i === imgIdx ? "border-foreground" : "border-border"
+                  i === safeImgIdx ? "border-foreground" : "border-border"
                 }`}
               >
                 <img src={src} alt="" width={64} height={64} loading="lazy" className="h-full w-full object-cover" />
@@ -234,17 +251,33 @@ function ProductPage() {
         )}
 
         <div className="flex-1">
-          <div className="aspect-square overflow-hidden rounded-2xl border border-border bg-white">
-            {images[imgIdx] && (
-              <SmartProductImage
-                src={images[imgIdx]}
-                alt={product.name}
-                width={800}
-                height={800}
-                priority
-                highResFit="contain"
-                lowResMaxPx={260}
-              />
+          <div className="group relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-white">
+            {activeImage && (
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label={`Perbesar gambar ${product.name}`}
+                className="relative block h-full w-full cursor-zoom-in overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              >
+                <img
+                  src={activeImage}
+                  alt={product.name}
+                  width={1200}
+                  height={1200}
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-primary/80 px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-sm backdrop-blur-md transition-opacity group-hover:bg-primary"
+                >
+                  <ZoomIn className="h-3.5 w-3.5" />
+                  <span>Perbesar</span>
+                </span>
+              </button>
             )}
           </div>
           {images.length > 1 && !isSideGallery && (
@@ -256,7 +289,7 @@ function ProductPage() {
                   aria-label={`Lihat gambar ${i + 1}`}
                   onClick={() => setImgIdx(i)}
                   className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border bg-card ${
-                    i === imgIdx ? "border-foreground" : "border-border"
+                    i === safeImgIdx ? "border-foreground" : "border-border"
                   }`}
                 >
                   <img src={src} alt="" width={64} height={64} loading="lazy" className="h-full w-full object-cover" />
@@ -416,6 +449,87 @@ function ProductPage() {
           )}
         </section>
       )}
+
+      <DialogPrimitive.Root open={lightboxOpen} onOpenChange={setLightboxOpen}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+          <DialogPrimitive.Content
+            aria-describedby={undefined}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-8 focus:outline-none"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setLightboxOpen(false);
+            }}
+          >
+            <DialogPrimitive.Title className="sr-only">Galeri gambar {product.name}</DialogPrimitive.Title>
+
+            <div className="pointer-events-none fixed inset-x-0 top-0 z-10 flex items-center justify-between px-4 py-4 sm:px-6">
+              {images.length > 1 ? (
+                <span className="pointer-events-auto rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
+                  {safeImgIdx + 1} / {images.length}
+                </span>
+              ) : (
+                <span />
+              )}
+              <DialogPrimitive.Close
+                aria-label="Tutup lightbox"
+                className="pointer-events-auto inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25 focus-visible:outline-accent"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </DialogPrimitive.Close>
+            </div>
+
+            <div className="relative flex max-h-[78dvh] w-full max-w-4xl items-center justify-center">
+              {images.length > 1 && (
+                <button
+                  type="button"
+                  aria-label="Gambar sebelumnya"
+                  onClick={() => setImgIdx((curr) => (curr - 1 + images.length) % images.length)}
+                  className="absolute left-0 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25 focus-visible:outline-accent sm:left-2"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+              )}
+
+              {activeImage && (
+                <img
+                  src={activeImage}
+                  alt={product.name}
+                  className="max-h-[76dvh] max-w-full rounded-2xl bg-white object-contain shadow-2xl"
+                />
+              )}
+
+              {images.length > 1 && (
+                <button
+                  type="button"
+                  aria-label="Gambar berikutnya"
+                  onClick={() => setImgIdx((curr) => (curr + 1) % images.length)}
+                  className="absolute right-0 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25 focus-visible:outline-accent sm:right-2"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            {images.length > 1 && (
+              <div className="mt-4 flex max-w-full gap-2 overflow-x-auto rounded-2xl bg-white/10 p-2 backdrop-blur-md">
+                {images.slice(0, 10).map((src, i) => (
+                  <button
+                    key={src + i}
+                    type="button"
+                    aria-label={`Pilih gambar ${i + 1}`}
+                    onClick={() => setImgIdx(i)}
+                    className={`h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition-all ${
+                      i === safeImgIdx ? "border-accent opacity-100" : "border-transparent opacity-60 hover:opacity-90"
+                    }`}
+                  >
+                    <img src={src} alt="" width={56} height={56} className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
     </div>
   );
 }

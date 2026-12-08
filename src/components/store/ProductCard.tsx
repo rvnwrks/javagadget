@@ -176,7 +176,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
               disabled={!product.inStock}
               onClick={onQuickCartClick}
               aria-label={canQuickAdd ? `Tambah ${product.name} ke keranjang` : `Pilih varian ${product.name}`}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-accent transition-opacity hover:opacity-90 disabled:opacity-40 xl:h-9 xl:w-9"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-white transition-colors hover:text-accent disabled:opacity-40 xl:h-9 xl:w-9"
             >
               {inCart ? (
                 <Check className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
