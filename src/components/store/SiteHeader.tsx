@@ -6,7 +6,7 @@ import { useCart } from "@/lib/cart";
 import { cartCount } from "@/lib/cart-math";
 import { useFastOrders } from "@/lib/fast-orders";
 import { useStorefrontSettings } from "@/lib/storefront-settings";
-import type { NavLinkItem } from "@/lib/storefront-settings.schema";
+import { sanitizeFooterHtml, type NavLinkItem } from "@/lib/storefront-settings.schema";
 import {
   MinimalFilterIcon,
   ProductFilterSheet,
@@ -332,7 +332,10 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-xs">
-          <p>{footer.copyrightText}</p>
+          <div
+            className="leading-relaxed [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:opacity-80 [&_b]:font-semibold [&_b]:text-foreground [&_strong]:font-semibold [&_strong]:text-foreground"
+            dangerouslySetInnerHTML={{ __html: sanitizeFooterHtml(footer.copyrightText) }}
+          />
         </div>
       </div>
     </footer>

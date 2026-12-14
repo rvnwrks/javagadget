@@ -82,7 +82,7 @@ export const storefrontSettingsSchema = z.object({
         ),
       email: z.string().trim().max(120).default(""),
       whatsapp: z.string().trim().max(30).default(siteConfig.whatsapp),
-      copyrightText: z.string().trim().max(120).default(`© ${new Date().getFullYear()} ${siteConfig.name}`),
+      copyrightText: z.string().trim().max(1000).default(`© ${new Date().getFullYear()} ${siteConfig.name}`),
       links: z.array(navLinkSchema).max(16),
       socialLinks: z.object({
         instagram: z.string().trim().max(300).default(""),
@@ -485,4 +485,95 @@ export function buildGoogleFontsHref(settings: StorefrontSettings): string {
     (f) => `family=${encodeURIComponent(f)}:wght@400;500;600;700`,
   );
   return `https://fonts.googleapis.com/css2?${families.join("&")}&display=swap`;
+}
+
+const ALLOWED_FOOTER_TAGS = new Set([
+  "a",
+  "b",
+  "br",
+  "code",
+  "div",
+  "em",
+  "i",
+  "mark",
+  "p",
+  "small",
+  "span",
+  "strong",
+  "sub",
+  "sup",
+  "u",
+]);
+
+function isSafeFooterHref(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("/") || trimmed.startsWith("#")) return true;
+  return /^(?:https?:|mailto:|tel:)/i.test(trimmed);
+}
+
+function escapeAttrValue(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/**
+ * Sanitizes footer copyright HTML in an SSR-safe way (no DOM dependency):
+ * keeps safe inline/footer tags and vetted attributes while removing scripts,
+ * event handlers, and unsafe URLs.
+ */
+export function sanitizeFooterHtml(input: string): string {
+  if (!input) return "";
+
+  const withoutDangerousBlocks = input.replace(
+    /<\s*(script|style|iframe|object|embed|svg|form|textarea|noscript)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi,
+    "",
+  );
+
+  return withoutDangerousBlocks.replace(/<\s*(\/?)\s*([a-z0-9-]+)([^>]*)>/gi, (_match, slash: string, rawTag: string, rawAttrs: string) => {
+    const tag = rawTag.toLowerCase();
+    if (!ALLOWED_FOOTER_TAGS.has(tag)) return "";
+
+    if (slash) {
+      return tag === "br" ? "" : `</${tag}>`;
+    }
+    if (tag === "br") return "<br />";
+
+    const safeAttrs: string[] = [];
+    let hasBlankTarget = false;
+    let hasRel = false;
+
+    const attrPattern = /([a-z][a-z0-9-]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/gi;
+    let attrMatch: RegExpExecArray | null;
+    while ((attrMatch = attrPattern.exec(rawAttrs)) !== null) {
+      const name = (attrMatch[1] ?? "").toLowerCase();
+      const value = (attrMatch[2] ?? attrMatch[3] ?? attrMatch[4] ?? "").trim();
+      if (!name || name.startsWith("on")) continue;
+
+      if (tag === "a" && name === "href") {
+        if (isSafeFooterHref(value)) {
+          safeAttrs.push(`href="${escapeAttrValue(value)}"`);
+        }
+      } else if (tag === "a" && name === "target") {
+        if (value === "_blank" || value === "_self") {
+          safeAttrs.push(`target="${value}"`);
+          if (value === "_blank") hasBlankTarget = true;
+        }
+      } else if (tag === "a" && name === "rel") {
+        if (value) {
+          safeAttrs.push(`rel="${escapeAttrValue(value)}"`);
+          hasRel = true;
+        }
+      } else if (name === "title" || name === "aria-label" || name === "class") {
+        if (value) {
+          safeAttrs.push(`${name}="${escapeAttrValue(value)}"`);
+        }
+      }
+    }
+
+    if (hasBlankTarget && !hasRel) {
+      safeAttrs.push('rel="noopener noreferrer"');
+    }
+
+    return safeAttrs.length > 0 ? `<${tag} ${safeAttrs.join(" ")}>` : `<${tag}>`;
+  });
 }

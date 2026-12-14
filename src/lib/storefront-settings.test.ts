@@ -10,6 +10,7 @@ import {
   buildGoogleFontsHref,
   buildThemeStyleCss,
   getDefaultStorefrontSettings,
+  sanitizeFooterHtml,
   storefrontSettingsSchema,
 } from "./storefront-settings.schema";
 import {
@@ -71,6 +72,20 @@ describe("storefront-settings schema and CSS generator", () => {
     const fontsHref = buildGoogleFontsHref(settings);
     expect(fontsHref).toContain("family=Outfit");
     expect(fontsHref).toContain("family=DM%20Sans");
+  });
+
+  it("sanitizes footer copyright HTML while preserving safe links and inline formatting", () => {
+    const safe = sanitizeFooterHtml(
+      '&copy; 2026 <a href="https://javagadget.com" target="_blank"><strong>JavaGadget</strong></a><br>Semarang',
+    );
+    expect(safe).toBe(
+      '&copy; 2026 <a href="https://javagadget.com" target="_blank" rel="noopener noreferrer"><strong>JavaGadget</strong></a><br />Semarang',
+    );
+
+    const stripped = sanitizeFooterHtml(
+      '<a href="javascript:alert(1)" onclick="evil()">Klik</a><script>alert(1)</script><span>Aman</span>',
+    );
+    expect(stripped).toBe("<a>Klik</a><span>Aman</span>");
   });
 });
 

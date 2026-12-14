@@ -1,4 +1,4 @@
-import type { StorefrontSettings } from "@/lib/storefront-settings.schema";
+import { sanitizeFooterHtml, type StorefrontSettings } from "@/lib/storefront-settings.schema";
 import { adminInput, adminTextarea, Field, LinkListEditor, SectionCard, ToggleRow } from "./AdminFormControls";
 
 type PatchFn = (updater: (prev: StorefrontSettings) => StorefrontSettings) => void;
@@ -235,7 +235,7 @@ export function FooterSettingsPanel({
           />
         </Field>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Email Kontak" htmlFor="footer-email">
             <input
               id="footer-email"
@@ -260,16 +260,33 @@ export function FooterSettingsPanel({
               className={adminInput}
             />
           </Field>
-          <Field label="Teks Copyright" htmlFor="footer-copyright">
-            <input
-              id="footer-copyright"
-              type="text"
-              value={footer.copyrightText}
-              onChange={(e) => setFooter({ copyrightText: e.target.value })}
-              className={adminInput}
-            />
-          </Field>
         </div>
+
+        <Field
+          label="Teks Copyright (Support HTML)"
+          htmlFor="footer-copyright"
+          hint='Mendukung HTML seperti <a href="https://...">, <strong>, <em>, <span>, <br />. Tag script dan atribut event otomatis dibersihkan.'
+        >
+          <textarea
+            id="footer-copyright"
+            rows={3}
+            value={footer.copyrightText}
+            onChange={(e) => setFooter({ copyrightText: e.target.value })}
+            placeholder='© 2026 <a href="https://javagadget.com" target="_blank"><strong>JavaGadget</strong></a>. All rights reserved.'
+            className={`${adminTextarea} font-mono text-xs`}
+          />
+          {footer.copyrightText.trim() && (
+            <div className="mt-2 rounded-xl border border-border/70 bg-secondary/40 px-3.5 py-2.5 text-xs text-muted-foreground">
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+                Pratinjau Copyright
+              </p>
+              <div
+                className="leading-relaxed [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_b]:font-semibold [&_b]:text-foreground [&_strong]:font-semibold [&_strong]:text-foreground"
+                dangerouslySetInnerHTML={{ __html: sanitizeFooterHtml(footer.copyrightText) }}
+              />
+            </div>
+          )}
+        </Field>
       </SectionCard>
 
       <SectionCard
